@@ -154,11 +154,17 @@ h1, h2, h3, p { overflow-wrap: break-word; }
 .service-link:hover { color: var(--deep); border-color: var(--deep); }
 .service-card-expat .service-card-photo img { object-position: center 20%; }
 .service-card-software { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
-.service-card-software .service-card-photo { height: auto; min-height: 390px; }
+.service-card-software .service-card-photo { height: auto; min-height: 540px; }
 .service-card-software .service-card-photo img { object-position: 48% center; }
 .service-card-software .service-card-body { padding: 34px 40px; }
-.software-status { width: fit-content; margin: 0 0 14px; color: var(--accent); font-size: 11px; font-weight: 700; text-transform: uppercase; }
+.software-status { width: fit-content; margin: 0 0 7px; color: var(--accent); font-size: 11px; font-weight: 700; text-transform: uppercase; }
+.software-offer-title { margin: 0 0 12px; font-family: var(--serif); font-size: 23px; font-weight: 400; line-height: 1.2; }
+.service-card .software-features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 22px; margin: 0 0 16px; padding-left: 18px; }
+.service-card .software-features li { padding-left: 2px; }
+.service-card .software-features li + li { margin-top: 0; }
+.software-support { margin: 0 0 21px; padding-left: 12px; border-left: 2px solid var(--accent); color: var(--muted); font-size: 12px; line-height: 1.5; }
 .software-products { margin-bottom: 19px; border-top: 1px solid var(--line); }
+.software-upcoming { margin: 15px 0 4px; color: var(--accent); font-size: 11px; font-weight: 700; text-transform: uppercase; }
 .software-product { border-bottom: 1px solid var(--line); }
 .software-product summary { min-height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; color: var(--ink); font-family: var(--serif); font-size: 21px; line-height: 1.2; list-style: none; cursor: pointer; }
 .software-product summary::-webkit-details-marker { display: none; }
@@ -316,6 +322,9 @@ h1, h2, h3, p { overflow-wrap: break-word; }
   .wayfinder-grid { gap: 5%; }
   .wayfinder-text strong { font-size: 18px; }
   .intro h2 { font-size: 55px; }
+  .service-card-software { display: flex; }
+  .service-card-software .service-card-photo { height: 280px; min-height: 0; }
+  .service-card-software .service-card-body { padding: 30px 32px; }
 }
 
 @media (max-width: 1100px) {
@@ -432,6 +441,7 @@ h1, h2, h3, p { overflow-wrap: break-word; }
   .service-card h3 { font-size: 27px; }
   .service-card-photo { height: 190px; }
   .service-card-software .service-card-photo { height: 190px; }
+  .service-card .software-features { grid-template-columns: 1fr; gap: 6px; }
   .approach-step { grid-template-columns: 1fr; gap: 8px; padding-block: 23px; }
   .enquiry-intro h2 { font-size: 46px; }
   .enquiry-lead { margin-top: 22px; font-size: 15px; }

@@ -93,6 +93,15 @@ try {
     if (width < 500 && layout.menuButton.right > layout.viewport) throw new Error(`${width}px menu button overflow`);
     const screenshot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
     await writeFile(`/tmp/fuhrend-${width}-language.png`, Buffer.from(screenshot.data, 'base64'));
+    if (width === 1440 || width === 390) {
+      for (const section of ['services', 'expat']) {
+        await evaluate(`document.querySelector('#${section}').scrollIntoView({ behavior: 'instant' })`);
+        await delay(900);
+        const servicesShot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+        await writeFile(`/tmp/fuhrend-${section}-${width}.png`, Buffer.from(servicesShot.data, 'base64'));
+      }
+      await evaluate("window.scrollTo({ top: 0, behavior: 'instant' })");
+    }
     if (width === 1440 || width === 320) {
       await evaluate("window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })");
       await delay(100);
@@ -106,9 +115,15 @@ try {
       await writeFile(`/tmp/fuhrend-footer-${width}.png`, Buffer.from(footerShot.data, 'base64'));
       await evaluate("window.scrollTo({ top: 0, behavior: 'instant' })");
     }
-    if (width === 1440 || width === 768 || width === 390) {
+    if (width === 1440 || width === 768 || width === 390 || width === 320) {
       await evaluate("document.querySelector('#software').scrollIntoView({ behavior: 'instant' })");
       await delay(1000);
+      const softwareLayout = await evaluate(`(() => {
+        const card = document.querySelector('#software').getBoundingClientRect();
+        const body = document.querySelector('#software .service-card-body').getBoundingClientRect();
+        return { viewport: innerWidth, scrollWidth: document.documentElement.scrollWidth, cardLeft: card.left, cardRight: card.right, bodyRight: body.right };
+      })()`);
+      if (softwareLayout.scrollWidth > softwareLayout.viewport + 1 || softwareLayout.cardLeft < 0 || softwareLayout.cardRight > softwareLayout.viewport + 1 || softwareLayout.bodyRight > softwareLayout.cardRight + 1) throw new Error(`${width}px software layout overflow`);
       const softwareShot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
       await writeFile(`/tmp/fuhrend-software-${width}.png`, Buffer.from(softwareShot.data, 'base64'));
       await evaluate("window.scrollTo({ top: 0, behavior: 'instant' })");
@@ -127,14 +142,16 @@ try {
       document.querySelector('[data-language="${locale}"]').click();
       const products = [...document.querySelectorAll('.software-product')];
       products.forEach((product) => product.querySelector('summary').click());
-      return { lang: document.documentElement.lang, title: document.title, headline: document.querySelector('.hero-statement').innerText, service: document.querySelector('#business-title').innerText, software: document.querySelector('#software-title').innerText, wayfinders: document.querySelectorAll('.wayfinder-item').length, cards: document.querySelectorAll('.service-card').length, productOpen: products.every((product) => product.open), productText: products.map((product) => product.querySelector('p').textContent), choice: document.querySelector('.language-current').innerText, stored: localStorage.getItem('fuhrend-language'), formHeading: document.querySelector('#enquiry-title').innerText, namePlaceholder: document.querySelector('#enquiry-name').placeholder, topicOptions: [...document.querySelector('#enquiry-topic').options].map((option) => option.textContent), formNote: document.querySelector('.form-note').innerText, whatsappLabel: document.querySelector('.whatsapp-float').getAttribute('aria-label') };
+      return { lang: document.documentElement.lang, title: document.title, headline: document.querySelector('.hero-statement').innerText, service: document.querySelector('#business-title').innerText, software: document.querySelector('#software-title').innerText, wayfinders: document.querySelectorAll('.wayfinder-item').length, cards: document.querySelectorAll('.service-card').length, productOpen: products.every((product) => product.open), productText: products.map((product) => product.querySelector('p').textContent), softwareAvailable: document.querySelector('.software-status').textContent, softwareUpcoming: document.querySelector('.software-upcoming').textContent, softwareFeatures: [...document.querySelectorAll('.software-features li')].map((item) => item.textContent), softwareImageLoaded: document.querySelector('.service-card-software img').naturalWidth > 0, choice: document.querySelector('.language-current').innerText, stored: localStorage.getItem('fuhrend-language'), formHeading: document.querySelector('#enquiry-title').innerText, namePlaceholder: document.querySelector('#enquiry-name').placeholder, topicOptions: [...document.querySelector('#enquiry-topic').options].map((option) => option.textContent), formNote: document.querySelector('.form-note').innerText, whatsappLabel: document.querySelector('.whatsapp-float').getAttribute('aria-label'), headingsWithFullStops: [...document.querySelectorAll('h1, h2, h3, h4, .hero-statement, .eyebrow, .intro-tagline, .wayfinder-text small')].map((item) => item.textContent.trim()).filter((value) => value.endsWith('.')) };
     })()`);
     console.log(locale, JSON.stringify(state));
     if (state.lang !== locale || state.stored !== locale) throw new Error(`${locale} selection failed`);
     const copy = await evaluate(`translations['${locale}']`);
     if (state.whatsappLabel !== copy.whatsappChat) throw new Error(`${locale} WhatsApp label failed`);
+    if (state.headingsWithFullStops.length || ['heroPhoto1', 'heroPhoto2', 'enquiryDialogErrorTitle'].some((key) => copy[key].endsWith('.'))) throw new Error(`${locale} heading punctuation failed: ${state.headingsWithFullStops.join(', ')}`);
+    if (['businessIntro', 'marketingIntro', 'expatIntro', 'accommodationIntro', 'softwareIntro', 'servicesLead', 'closingBody', 'step1Body', 'step2Body', 'step3Body'].some((key) => !copy[key].includes('. ') || copy[key].length < 90)) throw new Error(`${locale} description copy is too short`);
     if (state.formHeading !== copy.enquiryTitle || state.namePlaceholder !== copy.placeholderName || state.topicOptions[1] !== copy.serviceBusiness || state.formNote !== copy[hasConfiguredKey ? 'enquiryOnlineNote' : 'enquiryNote']) throw new Error(`${locale} form translation failed`);
-    if (state.software !== copy.serviceSoftware || state.wayfinders !== 5 || state.cards !== 5 || !state.productOpen || state.productText.some((value) => value !== copy.softwareSoon) || !state.topicOptions.includes(copy.topicSoftware)) throw new Error(`${locale} software service failed`);
+    if (state.software !== copy.serviceSoftware || state.wayfinders !== 5 || state.cards !== 5 || !state.productOpen || state.productText.some((value) => value !== copy.softwareSoon) || !state.topicOptions.includes(copy.topicSoftware) || state.softwareAvailable !== copy.softwareAvailable || state.softwareUpcoming !== copy.softwareUpcoming || !state.softwareImageLoaded || state.softwareFeatures.length !== 6 || state.softwareFeatures.some((value, index) => value !== copy[`softwareWeb${index + 1}`])) throw new Error(`${locale} software service failed`);
     await evaluate("document.querySelectorAll('.software-product').forEach((product) => { product.open = false; })");
     await send('Emulation.setDeviceMetricsOverride', { width: 320, height: 844, deviceScaleFactor: 1, mobile: true });
     await evaluate("window.scrollTo({ top: 0, behavior: 'instant' })");
@@ -147,6 +164,11 @@ try {
     }))()`);
     console.log(`${locale} mobile`, JSON.stringify(mobileLayout));
     if (mobileLayout.scrollWidth > mobileLayout.viewport + 1 || mobileLayout.actionsBottom > mobileLayout.heroBottom) throw new Error(`${locale} mobile overflow`);
+    const softwareMobile = await evaluate(`(() => {
+      const card = document.querySelector('#software').getBoundingClientRect();
+      return { scrollWidth: document.documentElement.scrollWidth, viewport: innerWidth, cardWidth: card.width };
+    })()`);
+    if (softwareMobile.scrollWidth > softwareMobile.viewport + 1 || softwareMobile.cardWidth > softwareMobile.viewport) throw new Error(`${locale} software mobile overflow`);
     const screenshot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
     await writeFile(`/tmp/fuhrend-320-${locale}.png`, Buffer.from(screenshot.data, 'base64'));
     await evaluate("document.querySelector('#contact').scrollIntoView({ behavior: 'instant' })");
@@ -214,7 +236,7 @@ try {
     const dialog = document.querySelector('#enquiry-dialog');
     return { request, buttonBefore, status: document.querySelector('#enquiry-status').textContent, state: document.querySelector('#enquiry-status').dataset.state, cleared: !form.elements.name.value, note: document.querySelector('.form-note').textContent, dialogOpen: dialog.open, dialogState: dialog.dataset.state, dialogTitle: dialog.querySelector('h2').textContent, emailHidden: dialog.querySelector('.enquiry-dialog-email').hidden };
   })()`);
-  if (onlineFlow.buttonBefore !== 'Send enquiry' || onlineFlow.request?.url !== 'https://api.web3forms.com/submit' || onlineFlow.request.method !== 'POST' || onlineFlow.request.data.access_key !== 'test-access-key' || onlineFlow.request.data.subject !== 'Software solutions enquiry' || onlineFlow.request.data.name !== 'Test Visitor' || onlineFlow.status !== 'Thank you. Your enquiry has been sent. We will reply by email.' || onlineFlow.state !== 'success' || !onlineFlow.cleared || !onlineFlow.note.includes('Web3Forms') || !onlineFlow.dialogOpen || onlineFlow.dialogState !== 'success' || onlineFlow.dialogTitle !== 'Thank you for getting in touch.' || !onlineFlow.emailHidden) throw new Error('Web3Forms success flow failed');
+  if (onlineFlow.buttonBefore !== 'Send enquiry' || onlineFlow.request?.url !== 'https://api.web3forms.com/submit' || onlineFlow.request.method !== 'POST' || onlineFlow.request.data.access_key !== 'test-access-key' || onlineFlow.request.data.subject !== 'Software solutions enquiry' || onlineFlow.request.data.name !== 'Test Visitor' || onlineFlow.status !== 'Thank you. Your enquiry has been sent. We will reply by email.' || onlineFlow.state !== 'success' || !onlineFlow.cleared || !onlineFlow.note.includes('Web3Forms') || !onlineFlow.dialogOpen || onlineFlow.dialogState !== 'success' || onlineFlow.dialogTitle !== 'Thank you for getting in touch' || !onlineFlow.emailHidden) throw new Error('Web3Forms success flow failed');
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await delay(300);
   const successShot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });

@@ -6,7 +6,7 @@ A static, responsive information website for Fuhrend Management s.r.o. Open `ind
 
 The company name and service descriptions are based on the supplied PDF, `fuhrend info for web.pdf`. Text is edited for clarity; service outcomes are not guaranteed. Confirm the exact legal wording and preferred service terminology with the company before publication. The contact address was supplied separately by the client.
 
-Retail POS and payroll software were added as planned Software solutions. Both are marked in development and reveal a coming-soon message when opened; the site does not claim they are available or take product orders.
+Website, web application and mobile application work is presented as an available Software solutions service, based on the client's update. Domain purchase and setup, content guidance, remote changes, and subscription-dependent 24/7 support are described as assistance or options, not unconditional guarantees. Retail POS and payroll software remain marked in development and reveal a coming-soon message when opened; the site does not claim they are available or take product orders.
 
 The public contact details supplied for the site are `office@fuhrend.eu`, WhatsApp `+420 776 759 252`, and `Na Čečeličce 425/4, Smíchov, 150 00, Praha 5`. Confirm the inbox and WhatsApp number with the client before publishing.
 
@@ -28,7 +28,7 @@ The public email address does not determine the Web3Forms recipient. Before laun
 - The floating WhatsApp glyph comes from [Simple Icons](https://github.com/simple-icons/simple-icons/blob/develop/icons/whatsapp.svg).
 - Consultation: [Olena Kholina on Unsplash](https://unsplash.com/photos/two-people-reviewing-documents-at-a-table-MhqUBTxQ3Hw).
 - Mobile consultation: [Pavel Danilyuk on Pexels](https://www.pexels.com/photo/woman-signing-a-document-near-a-laptop-7518972/).
-- The Business consultancy, Digital marketing, Expat services and Software solutions card images were generated specifically for this website. They depict illustrative scenes, not Fuhrend staff, clients or released products.
+- The Business consultancy, Digital marketing, Expat services and Software solutions card images were generated specifically for this website. They depict illustrative scenes, not Fuhrend staff, clients or released products. The former Software solutions POS image remains in `assets/software-solutions.jpg` for possible future use.
 - The social preview is composed from the Fuhrend monogram and the illustrative Business consultancy image. On macOS, regenerate it with `swift scripts/build-social-preview.swift "$PWD"`.
 - Accommodation: [Clay Banks on Unsplash](https://unsplash.com/photos/a-bright-bedroom-with-a-desk-and-a-large-bed-bhoMFZB_6Bg).
 
